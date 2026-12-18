@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English Practice</title>
+<style>
+:root{--green:#8db532;--dark:#638c20;--line:#dff0bd;--cream:#f7ffe7}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:"Trebuchet MS",Arial,sans-serif;color:white;background:linear-gradient(135deg,#91ba38,#80a92d 55%,#9bc343);overflow-x:hidden}
+.grass{position:fixed;inset:0;pointer-events:none;opacity:.34;overflow:hidden}.tuft{position:absolute;width:35px;height:30px}.tuft i{position:absolute;bottom:0;left:50%;width:3px;height:23px;border-radius:100% 0;background:#557d1b;transform-origin:bottom}.tuft i:nth-child(1){transform:rotate(-32deg)}.tuft i:nth-child(2){transform:rotate(-12deg);height:28px}.tuft i:nth-child(3){transform:rotate(12deg);height:25px}.tuft i:nth-child(4){transform:rotate(32deg);height:19px}.flower{position:absolute;color:#fff8dc;text-shadow:0 1px 4px #d5eaa0}
+nav{position:absolute;top:24px;left:4%;display:flex;gap:14px;z-index:5}.navbtn{width:72px;height:72px;border:4px solid #5f9717;border-radius:23px;background:linear-gradient(145deg,#e1ff9c,#9ee33d 60%,#7fbd20);box-shadow:inset 0 4px 3px #f4ffd2,0 5px 0 #648d22;display:grid;place-items:center;cursor:pointer}.navbtn svg{width:60%;height:60%;fill:#f5ffd8;stroke:#4c8015;stroke-width:3;stroke-linejoin:round}
+main{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:120px 22px 35px}.grid{width:min(1180px,92vw);display:grid;grid-template-columns:repeat(6,1fr);gap:30px 34px}.card{grid-column:span 2;min-height:230px;border:5px solid var(--line);border-radius:38px;background:rgba(91,133,25,.75);display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;color:white;font-size:clamp(30px,3.5vw,54px);font-weight:800;line-height:1.12;text-decoration:none;cursor:pointer;transition:.18s}.card:nth-child(4){grid-column:2/span 2}.card:nth-child(5){grid-column:4/span 2}.card:hover{transform:translateY(-6px);background:rgba(75,119,17,.9)}
+#quiz{display:none;width:min(920px,96vw);margin:auto;background:rgba(72,111,22,.86);border:4px solid var(--line);border-radius:28px;padding:clamp(18px,3vw,32px);box-shadow:0 12px 30px #52751e55}
+.quiztop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.quiztop h1{margin:0;font-size:clamp(24px,4vw,34px)}.pill{background:#e9ffc5;color:#426b12;border-radius:30px;padding:9px 16px;font-weight:800}
+.progress{height:10px;background:#426817;border-radius:20px;overflow:hidden;margin:12px 0 24px}.bar{height:100%;width:0;background:#d9ff91;transition:width .2s}
+.qnum{font-weight:800;color:#e8ffc4;margin-bottom:8px}.question{font-size:clamp(19px,2.5vw,25px);line-height:1.45;margin:0 0 20px}.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}.option{border:2px solid #d9edb0;background:#f4ffdf;color:#355b10;border-radius:15px;padding:14px 16px;text-align:left;font-size:17px;font-weight:700;cursor:pointer;transition:.15s}.option:hover:not(:disabled){background:#ddf8a9;transform:translateY(-2px)}.option:disabled{cursor:default}.option.correct{background:#c7f3a4;border-color:#4d9b25}.option.wrong{background:#ffd8c9;border-color:#d66b4e}.feedback{min-height:28px;margin:15px 0 4px;font-weight:800}.actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}.btn{border:0;border-radius:13px;padding:12px 20px;font-weight:800;font-size:16px;cursor:pointer}.primary{background:#e4ffb7;color:#355b10}.secondary{background:#6c9826;color:white;border:2px solid #cce99b}.btn:disabled{opacity:.45;cursor:not-allowed}
+#result{text-align:center;padding:24px 8px}
+.all-questions{display:grid;gap:18px;max-height:68vh;overflow-y:auto;padding:4px 10px 12px 2px}
+.question-card{background:rgba(48,83,12,.32);border:1px solid rgba(226,246,190,.35);border-radius:18px;padding:18px}
+.question-card .qnum{font-size:17px;margin-bottom:8px}
+.question-card .question{margin:0 0 13px;font-weight:700}
+.question-card .options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.question-card .option{padding:11px 13px;font-size:16px}
+.question-card .option.selected{outline:3px solid #b8ed70;background:#e3ffc1}
+.question-card .option.correct{background:#c7f3a4;border-color:#4d9b25}
+.question-card .option.wrong{background:#ffd8c9;border-color:#d66b4e}
+.question-card .feedback{min-height:0;margin:10px 0 0;font-size:14px}
+#pronunciation .question-card{background:rgba(48,83,12,.32)}
+.pron-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pron-option{border:2px solid #d9edb0;background:#f4ffdf;color:#355b10;border-radius:14px;padding:12px 10px;font-size:17px;font-weight:800;cursor:pointer}
+.pron-option:hover:not(:disabled){background:#ddf8a9}
+.pron-option.correct{background:#c7f3a4;border-color:#4d9b25}
+.pron-option.wrong{background:#ffd8c9;border-color:#d66b4e}
+.pron-option:disabled{cursor:default}
+.pron-details{margin-top:14px;padding:12px;background:rgba(231,255,196,.1);border-radius:12px}
+.pron-word{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;color:#fff}
+.pron-word strong{min-width:145px}
+.pron-word button{border:0;border-radius:9px;padding:6px 10px;background:#e4ffb7;color:#355b10;cursor:pointer;font-weight:700}
+.pron-word .ipa{font-family:Arial,sans-serif;color:#f0ffd7}
+#stress .question-card{background:rgba(48,83,12,.32)}
+.stress-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stress-option{border:2px solid #d9edb0;background:#f4ffdf;color:#355b10;border-radius:14px;padding:12px 10px;font-size:17px;font-weight:800;cursor:pointer}
+.stress-option.correct{background:#c7f3a4;border-color:#4d9b25}.stress-option.wrong{background:#ffd8c9;border-color:#d66b4e}
+.stress-option:disabled{cursor:default}
+.stress-details{margin-top:14px;padding:12px;background:rgba(231,255,196,.1);border-radius:12px}
+.stress-word{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;color:#fff}
+.stress-word strong{min-width:130px}.stress-word .ipa{font-family:Arial,sans-serif;color:#f0ffd7}
+.stress-word button{border:0;border-radius:9px;padding:6px 10px;background:#e4ffb7;color:#355b10;cursor:pointer;font-weight:700}
+
+
+
+
+@media(max-width:760px){.pron-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.question-card .options{grid-template-columns:repeat(2,minmax(0,1fr))}.all-questions{max-height:none}}
+#result h2{font-size:clamp(28px,5vw,42px);margin:5px}#result .score{font-size:64px;font-weight:900;color:#e7ffb8;margin:12px}
+@media(max-width:760px){nav{top:12px;left:12px;gap:8px}.navbtn{width:55px;height:55px;border-radius:17px;border-width:3px}main{padding:90px 12px 24px;align-items:flex-start}.grid{grid-template-columns:repeat(2,1fr);gap:14px;width:100%}.card,.card:nth-child(4),.card:nth-child(5){grid-column:auto;min-height:150px;border-radius:25px;border-width:4px;font-size:clamp(24px,6vw,36px)}.options{grid-template-columns:1fr}.question-card .options{grid-template-columns:repeat(2,minmax(0,1fr))}#quiz{padding:17px;border-radius:20px}}
+</style></head>
+<body>
+<div class="grass" id="grass"></div>
+<nav>
+<button class="navbtn" title="Home" onclick="goHome()"><svg viewBox="0 0 64 64"><path d="M7 29 32 8l25 21v27H39V39H25v17H7z"/></svg></button>
+<button class="navbtn" title="Back" onclick="goHome()"><svg viewBox="0 0 64 64"><path d="M27 9 7 29l20 20V37h29V21H27z"/></svg></button>
+<button class="navbtn" title="Next" onclick="nextQuestion()"><svg viewBox="0 0 64 64"><path d="m37 9 20 20-20 20V37H8V21h29z"/></svg></button>
+</nav>
+<main>
+<section class="grid" id="home">
+<a class="card" onclick="startQuiz()">Multiple<br>choice</a><a class="card" onclick="startPronunciation()">Pronunci<br>ation</a><a class="card" onclick="startStress()">Stress</a>
+</section>
+<section id="quiz">
+<div class="quiztop"><h1>Multiple Choice</h1><span class="pill" id="counter">Question 1 / 36</span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div id="questionArea"><div class="all-questions" id="allQuestions"></div><div class="actions"><button class="btn secondary" onclick="goHome()">Exit</button><button class="btn primary" id="submitBtn" onclick="shuffleAndRestart()">Xáo trộn câu hỏi</button></div></div>
+<div id="result" hidden><h2>Well done!</h2><div class="score" id="score"></div><p id="resultText"></p><div class="actions" style="justify-content:center"><button class="btn secondary" onclick="goHome()">Home</button><button class="btn primary" onclick="shuffleAndRestart()">🔀 Shuffle & try again</button></div></div>
+</section>
+<section id="pronunciation" style="display:none;width:min(1120px,96vw);margin:auto;background:rgba(72,111,22,.88);border:4px solid var(--line);border-radius:28px;padding:clamp(18px,3vw,32px);box-shadow:0 12px 30px #52751e55">
+ <div class="quiztop"><h1>Pronunciation</h1><span class="pill" id="pronCounter">10 questions</span></div>
+ <p style="margin:0 0 18px;color:#efffd7">Choose the word whose underlined part is pronounced differently. Select an option to see the answer, phonetic transcription and audio.</p>
+ <div class="progress"><div class="bar" id="pronBar"></div></div>
+ <div class="all-questions" id="pronQuestions"></div>
+ <div class="actions"><button class="btn secondary" onclick="goHome()">Home</button><button class="btn primary" onclick="shufflePronunciation()">Xáo trộn câu hỏi</button></div>
+</section>
+<section id="stress" style="display:none;width:min(1120px,96vw);margin:auto;background:rgba(72,111,22,.88);border:4px solid var(--line);border-radius:28px;padding:clamp(18px,3vw,32px);box-shadow:0 12px 30px #52751e55">
+ <div class="quiztop"><h1>Word Stress</h1><span class="pill" id="stressCounter">5 questions</span></div>
+ <p style="margin:0 0 18px;color:#efffd7">Choose the word that has a different stress pattern in each line. Select an option to see the answer, IPA transcription and audio.</p>
+ <div class="progress"><div class="bar" id="stressBar"></div></div>
+ <div class="all-questions" id="stressQuestions"></div>
+ <div class="actions"><button class="btn secondary" onclick="goHome()">Home</button><button class="btn primary" onclick="shuffleStress()">Xáo trộn câu hỏi</button></div>
+</section>
+</main>
+<script>
+const grass=document.getElementById('grass');for(let i=0;i<76;i++){let t=document.createElement('span');t.className='tuft';t.style.left=Math.random()*100+'%';t.style.top=Math.random()*100+'%';for(let j=0;j<4;j++)t.appendChild(document.createElement('i'));grass.appendChild(t)}for(let i=0;i<8;i++){let f=document.createElement('span');f.className='flower';f.textContent='✿';f.style.left=Math.random()*96+'%';f.style.top=Math.random()*92+'%';f.style.fontSize=(22+Math.random()*17)+'px';grass.appendChild(f)}
+const original=[
+["Kherer men teach their children how to _____ fish at an early age.",["do","catch","raise","eat"],1],
+["“Can I come over to your house on Sunday?” – “_____.”",["Sure","I can't","How awful","Me, too"],0],
+["The mountain people in the Central Highlands use natural _____ to build a Rong house.",["trees","posts","leaves","materials"],3],
+["Most ethnic minority peoples are good _____ farming techniques.",["at","in","on","with"],0],
+["Many minority groups _____ cows and buffaloes for a living.",["raise","raises","to raise","raising"],0],
+["Don't wear a hat when you go into a temple or _____ pagoda.",["an","a","the","Ø"],1],
+["It is becoming a custom _____ families in Viet Nam to celebrate Women's Day.",["at","with","on","for"],3],
+["“Do you know anything about the Muong people?” – “_____.”",["Yes, a little","No, I don't mind","You're welcome","Good idea"],0],
+["I'm searching for _____ information about the lifestyle of the Van Kieu in central Viet Nam.",["an","many","a little","a few"],2],
+["The Viet have the largest number of people, and 53 others are called ethnic _____.",["cultural groups","majority groups","minority peoples","local peoples"],2],
+["_____ ethnic group has a larger population, the Tay or the Ede? – The Tay.",["What","Why","Which","Who"],2],
+["_____ is it from the centre to the Museum of Ethnology? – It's about seven kilometers.",["How long","How far","How often","How much"],1],
+["My dad bought _____ ornamental kumquat tree for Tet.",["a","the","an","Ø"],2],
+["Ancient Egyptians worshipped _____ Sun.",["a","the","an","Ø"],1],
+["The tribal women know how to _____ these threads into beautiful clothes.",["weave","make","cut","do"],0],
+["The _____ house is the place where villagers gather for festivals and rituals.",["commune","communal","community","communally"],1],
+["How do people _____ New Year in your country, Jack?",["practise","keep","celebrate","make"],2],
+["In Viet Nam, we usually _____ our ancestors during Tet and at family anniversaries.",["worship","admire","pray","chase"],0],
+["Young people nowadays still _____ the tradition of wrapping banh chung before Tet.",["break","follow","take","pass"],1],
+["Children in the highlands often help their parents _____ water from the stream.",["load","pick","collect","raise"],2],
+["Before Tet, on the 23rd day of the last lunar month, Vietnamese people often release _____ into rivers to see the Kitchen Gods off.",["lanterns","carps","offerings","bamboo poles"],1],
+["_____ traditional costume is that? – It belongs to the Hmong people.",["Whose","Whom","Where","What"],0],
+["I don't like that restaurant. _____ food there isn't good.",["a","the","an","Ø"],1],
+["Janet is from a family of doctors, but she broke _____ tradition when she went into an art college.",["on","in","at","with"],3],
+["It's becoming a custom for us to stay out very late on _____ New Year's Eve.",["a","the","an","Ø"],3],
+["How _____ ethnic groups are there in Viet Nam? – There are 54.",["much","many","little","few"],1],
+["During the Ok Om Bok Festival, people make offerings to thank the Moon God for a good _____.",["crop","livestock","terraced field","stilt house"],0],
+["The Hoa people are famous for their _____ costumes and folk dances.",["colour","colourful","colourfully","colourless"],1],
+["The festival goers gathered _____ the riverside to cheer the boat racers.",["on","in","at","with"],0],
+["Visitors find the Central Highlands _____.",["attract","attraction","attractive","attractively"],2],
+["_____, Vietnamese women usually wear the ao dai on their wedding day.",["Tradition","Traditional","Traditionally","Untraditionally"],2],
+["At Tet, the big kumquat tree is placed in the middle of my house for _____.",["decorate","decorated","decorative","decoration"],3],
+["The Mid-Autumn Festival is a _____ occasion for family members to gather and enjoy mooncakes.",["joy","joyful","joyfully","joyfulness"],1],
+["Festivals are important because they keep some village traditions _____.",["live","alive","liveable","lively"],1],
+["We shouldn't _____ local customs when visiting a new village; we should respect them.",["maintain","preserve","ignore","observe"],2],
+["There are only _____ stilt houses left in this area because most have been rebuilt in brick.",["a little","a few","much","any"],1]
+];
+
+let questions=[],answers=[];
+function startQuiz(){
+  questions=original.map((q,i)=>({text:q[0],opts:[...q[1]],ans:q[2],id:i}));
+  answers=Array(questions.length).fill(null);
+  document.getElementById('home').style.display='none';
+  document.getElementById('quiz').style.display='block';
+  document.getElementById('questionArea').hidden=false;
+  document.getElementById('result').hidden=true;
+  renderAll();
+}
+function renderAll(){
+  document.getElementById('counter').textContent=`${questions.length} questions`;
+  document.getElementById('bar').style.width='0%';
+  const box=document.getElementById('allQuestions'); box.innerHTML='';
+  questions.forEach((q,qi)=>{
+    const card=document.createElement('article');card.className='question-card';
+    const num=document.createElement('div');num.className='qnum';num.textContent=`QUESTION ${qi+1}`;
+    const prompt=document.createElement('p');prompt.className='question';prompt.textContent=q.text;
+    const opts=document.createElement('div');opts.className='options';
+    q.opts.forEach((opt,oi)=>{
+      const b=document.createElement('button');b.className='option';b.type='button';
+      b.textContent=String.fromCharCode(65+oi)+'.  '+opt;
+      b.onclick=()=>selectAnswer(qi,oi,b);
+      opts.appendChild(b);
+    });
+    const feedback=document.createElement('div');feedback.className='feedback';feedback.id=`feedback-${qi}`;
+    card.append(num,prompt,opts,feedback);box.appendChild(card);
+  });
+  updateProgress();
+}
+function selectAnswer(qi,oi,button){
+  // Give instant feedback as soon as a student chooses an option.
+  if(answers[qi]!==null) return;
+  answers[qi]=oi;
+  const q=questions[qi];
+  const card=button.closest('.question-card');
+  const buttons=[...card.querySelectorAll('.option')];
+  buttons.forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.ans) b.classList.add('correct');
+    if(i===oi && oi!==q.ans) b.classList.add('wrong');
+  });
+  const feedback=card.querySelector('.feedback');
+  if(oi===q.ans){
+    feedback.textContent='✓ Correct!';
+    feedback.style.color='#dfffad';
+  }else{
+    feedback.textContent='✗ Not quite. Correct answer: '+String.fromCharCode(65+q.ans)+'. '+q.opts[q.ans];
+    feedback.style.color='#ffe0cf';
+  }
+  updateProgress();
+}
+function updateProgress(){
+  const done=answers.filter(a=>a!==null).length;
+  document.getElementById('bar').style.width=(done/questions.length*100)+'%';
+  document.getElementById('counter').textContent=`${done} / ${questions.length} answered`;
+}
+function submitQuiz(){
+  const unanswered=answers.filter(a=>a===null).length;
+  if(unanswered>0){
+    alert(`You still have ${unanswered} unanswered question(s). Please complete them before submitting.`);
+    return;
+  }
+  let score=0;
+  questions.forEach((q,qi)=>{
+    const card=document.querySelectorAll('.question-card')[qi];
+    const buttons=card.querySelectorAll('.option');
+    buttons.forEach((b,oi)=>{
+      b.disabled=true;
+      if(oi===q.ans)b.classList.add('correct');
+      if(oi===answers[qi] && oi!==q.ans)b.classList.add('wrong');
+    });
+    const feedback=card.querySelector('.feedback');
+    if(answers[qi]===q.ans){score++;feedback.textContent='✓ Correct';feedback.style.color='#dfffad'}
+    else{feedback.textContent='✗ Correct answer: '+String.fromCharCode(65+q.ans)+'. '+q.opts[q.ans];feedback.style.color='#ffe0cf'}
+  });
+  document.getElementById('submitBtn').disabled=true;
+  document.getElementById('counter').textContent='Completed';
+  document.getElementById('bar').style.width='100%';
+  const result=document.getElementById('result');result.hidden=false;
+  document.getElementById('score').textContent=score+' / '+questions.length;
+  document.getElementById('resultText').textContent=`You got ${Math.round(score/questions.length*100)}% correct.`;
+  document.getElementById('allQuestions').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function shuffleAndRestart(){
+  for(let i=questions.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[questions[i],questions[j]]=[questions[j],questions[i]]}
+  answers=Array(questions.length).fill(null);
+  document.getElementById('questionArea').hidden=false;
+  document.getElementById('result').hidden=true;
+  document.getElementById('submitBtn').disabled=false;
+  renderAll();
+  document.getElementById('quiz').scrollIntoView({behavior:'smooth'});
+}
+function goHome(){document.getElementById('quiz').style.display='none';document.getElementById('pronunciation').style.display='none';document.getElementById('stress').style.display='none';document.getElementById('home').style.display='grid'}
+function nextQuestion(){}
+
+const pronData=[
+ {words:[['singer','ˈsɪŋə(r)','ng'],['England','ˈɪŋɡlənd','ng'],['angle','ˈæŋɡəl','ng'],['longevity','lɒnˈdʒevəti','ng']],answer:3},
+ {words:[['drink','drɪŋk','nk'],['thank','θæŋk','nk'],['funny','ˈfʌni','nn'],['uncle','ˈʌŋkəl','nc']],answer:2},
+ {words:[['offering','ˈɒfərɪŋ','ng'],['tradition','trəˈdɪʃən','on'],['young','jʌŋ','ng'],['wrinkle','ˈrɪŋkəl','nk']],answer:1},
+ {words:[['receive','rɪˈsiːv','c'],['staircase','ˈsteəkeɪs','c'],['communal','kəˈmjuːnəl','c'],['culture','ˈkʌltʃə(r)','c']],answer:0},
+ {words:[['guest','ɡest','g'],['tiger','ˈtaɪɡə(r)','g'],['age','eɪdʒ','g'],['gathering','ˈɡæðərɪŋ','g']],answer:2},
+ {words:[['girl','ɡɜːl','g'],['village','ˈvɪlɪdʒ','g'],['game','ɡeɪm','g'],['garden','ˈɡɑːdən','g']],answer:1},
+ {words:[['choice','tʃɔɪs','oi'],['join','dʒɔɪn','oi'],['going','ˈɡəʊɪŋ','oi'],['noise','nɔɪz','oi']],answer:2},
+ {words:[['again','əˈɡen','a'],['company','ˈkʌmpəni','a'],['woman','ˈwʊmən','a'],['villager','ˈvɪlɪdʒə(r)','a']],answer:3},
+ {words:[['culture','ˈkʌltʃə(r)','c'],['community','kəˈmjuːnəti','c'],['circle','ˈsɜːkəl','c'],['custom','ˈkʌstəm','c']],answer:2},
+ {words:[['figure','ˈfɪɡə(r)','g'],['danger','ˈdeɪndʒə(r)','g'],['engine','ˈendʒɪn','g'],['change','tʃeɪndʒ','g']],answer:0}
+];
+let pronQuestions=[];
+function makePronData(){pronQuestions=pronData.map(q=>({words:q.words.map(w=>[...w]),answer:q.answer}));}
+function underlineWord(word,part){
+ const safe=part.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const at=word.toLowerCase().indexOf(part.toLowerCase());
+ if(at<0)return word;
+ return word.slice(0,at)+'<u style="text-decoration-thickness:2px;text-underline-offset:3px">'+word.slice(at,at+part.length)+'</u>'+word.slice(at+part.length);
+}
+function startPronunciation(){
+ makePronData();
+ document.getElementById('home').style.display='none';
+ document.getElementById('quiz').style.display='none';
+ document.getElementById('pronunciation').style.display='block';
+ renderPronunciation();
+}
+function renderPronunciation(){
+ const host=document.getElementById('pronQuestions');host.innerHTML='';
+ document.getElementById('pronCounter').textContent=pronQuestions.length+' questions';
+ document.getElementById('pronBar').style.width='0%';
+ pronQuestions.forEach((q,qi)=>{
+  const card=document.createElement('article');card.className='question-card';
+  const title=document.createElement('div');title.className='qnum';title.textContent='QUESTION '+(qi+1);
+  const prompt=document.createElement('p');prompt.className='question';prompt.textContent='Choose the word whose underlined part is pronounced differently.';
+  const opts=document.createElement('div');opts.className='pron-options';
+  q.words.forEach((w,wi)=>{
+   const b=document.createElement('button');b.className='pron-option';b.innerHTML=String.fromCharCode(65+wi)+'. '+underlineWord(w[0],w[2]);b.onclick=()=>answerPronunciation(qi,wi);opts.appendChild(b);
+  });
+  const detail=document.createElement('div');detail.className='pron-details';detail.id='pron-detail-'+qi;detail.hidden=true;
+  card.append(title,prompt,opts,detail);host.appendChild(card);
+ });
+}
+function answerPronunciation(qi,selected){
+ const q=pronQuestions[qi],card=document.querySelectorAll('#pronQuestions .question-card')[qi];
+ if(card.dataset.answered==='yes')return;card.dataset.answered='yes';
+ const buttons=card.querySelectorAll('.pron-option');
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===q.answer)b.classList.add('correct');if(i===selected&&i!==q.answer)b.classList.add('wrong')});
+ const detail=document.getElementById('pron-detail-'+qi);detail.hidden=false;
+ const result=document.createElement('div');result.style.cssText='font-weight:800;margin-bottom:8px;color:'+(selected===q.answer?'#dfffad':'#ffe0cf');
+ result.textContent=selected===q.answer?'✓ Correct!':'✗ Correct answer: '+String.fromCharCode(65+q.answer)+'. '+q.words[q.answer][0];
+ detail.appendChild(result);
+ q.words.forEach((w,i)=>{
+  const row=document.createElement('div');row.className='pron-word';
+  const label=document.createElement('strong');label.innerHTML=String.fromCharCode(65+i)+'. '+underlineWord(w[0],w[2]);
+  const ipa=document.createElement('span');ipa.className='ipa';ipa.textContent='/'+w[1]+'/';
+  const audio=document.createElement('button');audio.type='button';audio.textContent='🔊 Listen';audio.onclick=()=>speakWord(w[0]);
+  row.append(label,ipa,audio);detail.appendChild(row);
+ });
+ const done=[...document.querySelectorAll('#pronQuestions .question-card')].filter(c=>c.dataset.answered==='yes').length;
+ document.getElementById('pronBar').style.width=(done/pronQuestions.length*100)+'%';
+ document.getElementById('pronCounter').textContent=done+' / '+pronQuestions.length+' answered';
+}
+function speakWord(word){
+ if(!('speechSynthesis' in window)){alert('Audio playback is not supported in this browser.');return;}
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(word);utterance.lang='en-GB';utterance.rate=0.85;
+ window.speechSynthesis.speak(utterance);
+}
+function shufflePronunciation(){
+ for(let i=pronQuestions.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pronQuestions[i],pronQuestions[j]]=[pronQuestions[j],pronQuestions[i]];}
+ document.getElementById('pronunciation').style.display='block';renderPronunciation();
+}
+
+const stressData=[
+ {words:[['lifestyle','ˈlaɪfstaɪl'],['native','ˈneɪtɪv'],['diet','ˈdaɪət'],['unique','juˈniːk']],answer:3},
+ {words:[['promise','ˈprɒmɪs'],['pronounce','prəˈnaʊns'],['maintain','meɪnˈteɪn'],['behave','bɪˈheɪv']],answer:0},
+ {words:[['festival','ˈfestɪvəl'],['suitable','ˈsuːtəbəl'],['behaviour','bɪˈheɪvjə(r)'],['practical','ˈpræktɪkəl']],answer:2},
+ {words:[['original','əˈrɪdʒənəl'],['relationship','rɪˈleɪʃənʃɪp'],['interaction','ˌɪntərˈækʃən'],['conditional','kənˈdɪʃənəl']],answer:2},
+ {words:[['leisurely','ˈleʒəli'],['respectful','rɪˈspektfəl'],['cultural','ˈkʌltʃərəl'],['certainly','ˈsɜːtənli']],answer:1}
+];
+let stressQuestions=[];
+function startStress(){
+ stressQuestions=stressData.map(q=>({words:q.words.map(w=>[...w]),answer:q.answer}));
+ document.getElementById('home').style.display='none';
+ document.getElementById('quiz').style.display='none';
+ document.getElementById('pronunciation').style.display='none';
+ document.getElementById('stress').style.display='block';
+ renderStress();
+}
+function renderStress(){
+ const host=document.getElementById('stressQuestions');host.innerHTML='';
+ document.getElementById('stressCounter').textContent=stressQuestions.length+' questions';
+ document.getElementById('stressBar').style.width='0%';
+ stressQuestions.forEach((q,qi)=>{
+  const card=document.createElement('article');card.className='question-card';
+  const title=document.createElement('div');title.className='qnum';title.textContent='QUESTION '+(qi+1);
+  const prompt=document.createElement('p');prompt.className='question';prompt.textContent='Choose the word that has a different stress pattern in each line.';
+  const opts=document.createElement('div');opts.className='stress-options';
+  q.words.forEach((w,wi)=>{
+   const b=document.createElement('button');b.className='stress-option';b.type='button';
+   b.textContent=String.fromCharCode(65+wi)+'. '+w[0];b.onclick=()=>answerStress(qi,wi);opts.appendChild(b);
+  });
+  const detail=document.createElement('div');detail.className='stress-details';detail.id='stress-detail-'+qi;detail.hidden=true;
+  card.append(title,prompt,opts,detail);host.appendChild(card);
+ });
+}
+function answerStress(qi,selected){
+ const q=stressQuestions[qi],card=document.querySelectorAll('#stressQuestions .question-card')[qi];
+ if(card.dataset.answered==='yes')return;card.dataset.answered='yes';
+ card.querySelectorAll('.stress-option').forEach((b,i)=>{b.disabled=true;if(i===q.answer)b.classList.add('correct');if(i===selected&&i!==q.answer)b.classList.add('wrong')});
+ const detail=document.getElementById('stress-detail-'+qi);detail.hidden=false;
+ const result=document.createElement('div');result.style.cssText='font-weight:800;margin-bottom:8px;color:'+(selected===q.answer?'#dfffad':'#ffe0cf');
+ result.textContent=selected===q.answer?'✓ Correct!':'✗ Correct answer: '+String.fromCharCode(65+q.answer)+'. '+q.words[q.answer][0];
+ detail.appendChild(result);
+ q.words.forEach((w,i)=>{
+  const row=document.createElement('div');row.className='stress-word';
+  const label=document.createElement('strong');label.textContent=String.fromCharCode(65+i)+'. '+w[0];
+  const ipa=document.createElement('span');ipa.className='ipa';ipa.textContent='/'+w[1]+'/';
+  const audio=document.createElement('button');audio.type='button';audio.textContent='🔊 Listen';audio.onclick=()=>speakWord(w[0]);
+  row.append(label,ipa,audio);detail.appendChild(row);
+ });
+ const done=[...document.querySelectorAll('#stressQuestions .question-card')].filter(c=>c.dataset.answered==='yes').length;
+ document.getElementById('stressBar').style.width=(done/stressQuestions.length*100)+'%';
+ document.getElementById('stressCounter').textContent=done+' / '+stressQuestions.length+' answered';
+}
+function shuffleStress(){
+ for(let i=stressQuestions.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[stressQuestions[i],stressQuestions[j]]=[stressQuestions[j],stressQuestions[i]];}
+ renderStress();
+}
+
+</script></body></html>
